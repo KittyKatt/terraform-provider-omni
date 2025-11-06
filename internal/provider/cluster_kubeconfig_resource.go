@@ -25,7 +25,6 @@ var (
 
 type omniClusterKubeConfig struct {
 	omniClient *client.Client
-	context    context.Context
 }
 
 type KubeConfigClusterModel struct {
