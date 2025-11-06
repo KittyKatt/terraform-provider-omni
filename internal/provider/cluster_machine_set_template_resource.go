@@ -6,11 +6,9 @@ import (
 	"fmt"
 	"strings"
 	"terraform-provider-omni/internal/models"
-	"terraform-provider-omni/internal/validators"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -97,8 +95,11 @@ func (r *omniClusterMachineSetTemplate) Schema(_ context.Context, _ resource.Sch
 			"name": schema.StringAttribute{
 				Optional:    true,
 				Description: "Name (ID) of the machine. Only required on Worker machine sets.",
-				Validators: []validator.String{
-					validators.RequiredWhenValueIs(path.MatchRoot("kind"), types.StringValue("worker")),
+				// Validators: []validator.String{
+				// 	validators.RequiredWhenValueIs(path.MatchRoot("kind"), types.StringValue("worker")),
+				// },
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
 				},
 			},
 			"kind": schema.StringAttribute{
@@ -118,7 +119,7 @@ func (r *omniClusterMachineSetTemplate) Schema(_ context.Context, _ resource.Sch
 				Optional:    true,
 				Description: "Labels to add to the machine.",
 			},
-			"machines": schema.ListAttribute{
+			"machines": schema.SetAttribute{
 				ElementType: types.StringType,
 				Description: "List of machines belonging to machine set.",
 				Required:    true,

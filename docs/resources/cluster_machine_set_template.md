@@ -56,7 +56,7 @@ resource "omni_cluster_machine_set_template" "example" {
 ### Required
 
 - `kind` (String) Kind of Omni machine set.
-- `machines` (List of String) List of machines belonging to machine set.
+- `machines` (Set of String) List of machines belonging to machine set.
 
 ### Optional
 
