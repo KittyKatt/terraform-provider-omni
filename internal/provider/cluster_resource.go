@@ -163,10 +163,10 @@ func (r *omniClusterResource) Read(ctx context.Context, req resource.ReadRequest
 		// handle error
 	}
 
-	tflog.Debug(ctx, fmt.Sprintf("yaml split into kind (cluster):\n%s", cluster))
-	tflog.Debug(ctx, fmt.Sprintf("yaml split into kind (controlplane):\n%s", controlPlane))
-	tflog.Debug(ctx, fmt.Sprintf("yaml split into kind (workers):\n%s", workers))
-	tflog.Debug(ctx, fmt.Sprintf("yaml split into kind (machines):\n%s", machines))
+	tflog.Debug(ctx, fmt.Sprintf("existing cluster yaml split into kind (cluster):\n%s", cluster))
+	tflog.Debug(ctx, fmt.Sprintf("existing cluster yaml split into kind (controlplane):\n%s", controlPlane))
+	tflog.Debug(ctx, fmt.Sprintf("existing cluster yaml split into kind (workers):\n%s", workers))
+	tflog.Debug(ctx, fmt.Sprintf("existing cluster yaml split into kind (machines):\n%s", machines))
 
 	config.ClusterTemplate = types.StringValue(cluster)
 	config.ControlPlaneTemplate = types.StringValue(controlPlane)
@@ -358,7 +358,7 @@ func constructYAMLTemplate(ctx context.Context, plan OmniClusterResourceModelV0)
 	buf := &bytes.Buffer{}
 
 	encoder := yaml.NewEncoder(buf)
-	encoder.SetIndent(2)
+	// encoder.SetIndent(2)
 
 	encodeYAMLDoc := func(yamlStr types.String) error {
 		if yamlStr.ValueString() == "" {
@@ -371,20 +371,24 @@ func constructYAMLTemplate(ctx context.Context, plan OmniClusterResourceModelV0)
 		return encoder.Encode(&node)
 	}
 
+	tflog.Debug(ctx, fmt.Sprintf("planned cluster template:\n%s", plan.ClusterTemplate))
 	if err := encodeYAMLDoc(plan.ClusterTemplate); err != nil {
 		return buf.String(), err
 	}
 
+	tflog.Debug(ctx, fmt.Sprintf("planned control plane template:\n%s", plan.ControlPlaneTemplate))
 	if err := encodeYAMLDoc(plan.ControlPlaneTemplate); err != nil {
 		return buf.String(), err
 	}
 
+	tflog.Debug(ctx, fmt.Sprintf("planned workers templates:\n%s", plan.WorkersTemplate))
 	for _, machineSet := range plan.WorkersTemplate {
 		if err := encodeYAMLDoc(machineSet); err != nil {
 			return buf.String(), err
 		}
 	}
 
+	tflog.Debug(ctx, fmt.Sprintf("planned machine templates:\n%s", plan.MachinesTemplate))
 	for _, machine := range plan.MachinesTemplate {
 		if err := encodeYAMLDoc(machine); err != nil {
 			return buf.String(), err
@@ -427,7 +431,7 @@ func SplitYAMLByKind(yamlStr string) (clusterTemplateYAML string, controlPlaneTe
 
 		// Marshal the node back to YAML to preserve formatting
 		enc := yaml.NewEncoder(buf)
-		enc.SetIndent(0)
+		// enc.SetIndent(0)
 		if err := enc.Encode(&node); err != nil {
 			return "", "", nil, nil, err
 		}
